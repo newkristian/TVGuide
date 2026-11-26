@@ -1,4 +1,4 @@
-package me.kristianconk.tvguide.ui.theme
+package me.kristianconk.tvguide.presentation.theme
 
 import android.app.Activity
 import android.os.Build

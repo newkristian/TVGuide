@@ -1,4 +1,4 @@
-package me.kristianconk.tvguide.ui.theme
+package me.kristianconk.tvguide.presentation.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
