@@ -53,11 +53,13 @@ fun RatingPill(voteAverage: Double) {
 fun MetaPill(
     text: String,
     containerColor: Color,
-    contentColor: Color
+    contentColor: Color,
+    modifier: Modifier = Modifier
 ) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = containerColor
+        color = containerColor,
+        modifier = modifier
     ) {
         Text(
             text = text,

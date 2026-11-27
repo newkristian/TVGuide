@@ -35,11 +35,37 @@ class DetailViewModel(
                     _sideEffects.send(DetailSideEffect.GoBack)
                 }
             }
+
+            is DetailAction.ShowSimilarDetail -> viewModelScope.launch {
+                _sideEffects.send(DetailSideEffect.NavigateToDetail(action.movieId))
+            }
+
+            is DetailAction.WatchTrailer -> viewModelScope.launch {
+                _sideEffects.send(DetailSideEffect.OpenYoutubeTrailer(action.youtubeKey))
+            }
+
+            is DetailAction.ShareMovie -> {
+                val trailerUrl =
+                    action.youtubeKey?.let { "\nhttps://www.youtube.com/watch?v=$it" }.orEmpty()
+                val shareMessage = "Mira \"${action.title}\" en TVGuide$trailerUrl"
+                viewModelScope.launch {
+                    _sideEffects.send(DetailSideEffect.ShareText(shareMessage))
+                }
+            }
+
+            is DetailAction.OpenGenre -> viewModelScope.launch {
+                _sideEffects.send(
+                    DetailSideEffect.NavigateToGenre(
+                        action.genre.id,
+                        action.genre.name
+                    )
+                )
+            }
         }
     }
 
     private fun loadDetail() = viewModelScope.launch {
-        _uiState.update { it.copy(isLoading = true) }
+        _uiState.update { it.copy(isLoading = true, error = null) }
         getMovieDetailUseCase(movieId)
             .onSuccess { detail ->
                 _uiState.update {

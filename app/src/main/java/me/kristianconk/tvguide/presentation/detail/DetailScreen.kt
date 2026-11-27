@@ -1,5 +1,6 @@
 package me.kristianconk.tvguide.presentation.detail
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import me.kristianconk.tvguide.domain.model.Genre
 import me.kristianconk.tvguide.domain.model.MovieDetail
 import me.kristianconk.tvguide.presentation.components.DetailHeader
 import me.kristianconk.tvguide.presentation.components.ErrorRow
@@ -52,13 +55,22 @@ fun DetailScreen(
             ErrorRow { onAction(DetailAction.Retry) }
         }
     } else {
-        uiState.detail?.let {
+        uiState.detail?.let { detail ->
             DetailScreenContent(
-                detail = it,
+                detail = detail,
                 onBackClick = { onAction(DetailAction.NavigateBack) },
-                onShareClick = { /* TODO */ },
-                onWatchTrailer = { key -> /* abrir youtube */ },
-                onMovieClick = { id -> /* abrir detalle de similar */ }
+                onShareClick = {
+                    onAction(
+                        DetailAction.ShareMovie(
+                            detail.movie.title,
+                            detail.trailerKey
+                        )
+                    )
+                },
+                onWatchTrailer = { key -> onAction(DetailAction.WatchTrailer(key)) },
+                onMovieClick = { id -> onAction(DetailAction.ShowSimilarDetail(id)) },
+                onGenreClick = { genre -> onAction(DetailAction.OpenGenre(genre)) },
+                modifier = modifier
             )
         }
     }
@@ -71,6 +83,7 @@ fun DetailScreenContent(
     onShareClick: () -> Unit,
     onWatchTrailer: (youtubeKey: String) -> Unit,
     onMovieClick: (Int) -> Unit,
+    onGenreClick: (Genre) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val movie = detail.movie
@@ -100,7 +113,7 @@ fun DetailScreenContent(
 
                 Spacer(Modifier.height(12.dp))
 
-                MetaRow(detail = detail)
+                MetaRow(detail = detail, onGenreClick)
 
                 Spacer(Modifier.height(20.dp))
 
@@ -122,7 +135,10 @@ fun DetailScreenContent(
 
                 Spacer(Modifier.height(24.dp))
 
-                SectionTitle(text = "Sinopsis", modifier = Modifier.padding(horizontal = 0.dp))
+                SectionTitle(
+                    text = "Sinopsis",
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp)
+                )
 
                 Spacer(Modifier.height(8.dp))
 
@@ -139,7 +155,7 @@ fun DetailScreenContent(
             item {
                 SectionTitle(
                     text = "Películas similares y recomendadas",
-                    modifier = Modifier.padding(top = 24.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
             item {
@@ -156,7 +172,7 @@ fun DetailScreenContent(
 
 // Metadatos: rating, año, duración y géneros
 @Composable
-private fun MetaRow(detail: MovieDetail) {
+private fun MetaRow(detail: MovieDetail, onGenreClick: (Genre) -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -165,7 +181,7 @@ private fun MetaRow(detail: MovieDetail) {
         detail.movie.releaseDate?.let { year ->
             item {
                 MetaPill(
-                    text = year.toString(),
+                    text = year.take(4),
                     containerColor = colors.surfaceContainerHigh,
                     contentColor = colors.onSurface
                 )
@@ -186,7 +202,8 @@ private fun MetaRow(detail: MovieDetail) {
             MetaPill(
                 text = genre.name,
                 containerColor = colors.secondaryContainer,
-                contentColor = colors.onSecondaryContainer
+                contentColor = colors.onSecondaryContainer,
+                modifier = Modifier.clickable(enabled = true, onClick = { onGenreClick(genre)})
             )
         }
     }

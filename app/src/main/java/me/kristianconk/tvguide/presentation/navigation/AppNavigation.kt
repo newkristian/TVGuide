@@ -1,5 +1,7 @@
 package me.kristianconk.tvguide.presentation.navigation
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import kotlinx.coroutines.flow.collect
 import kotlinx.serialization.Serializable
 import me.kristianconk.tvguide.presentation.detail.DetailScreen
 import me.kristianconk.tvguide.presentation.detail.DetailSideEffect
@@ -24,6 +27,8 @@ import me.kristianconk.tvguide.presentation.search.SearchSideEffect
 import me.kristianconk.tvguide.presentation.search.SearchViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import androidx.core.net.toUri
+import me.kristianconk.tvguide.MainActivity
 
 @Serializable
 data object HomeRoute
@@ -40,6 +45,7 @@ data object SearchRoute
 
 @Composable
 fun AppNavigation(
+    activity: MainActivity,
     navController: NavHostController = rememberNavController()
 ) {
     NavHost(
@@ -63,6 +69,7 @@ fun AppNavigation(
                         is HomeSideEffect.NavigateToGenre -> {
                             navController.navigate(GenreRoute(effect.genreId, effect.genreName))
                         }
+
                         HomeSideEffect.NavigateToSearch -> navController.navigate(SearchRoute)
                     }
                 }
@@ -85,6 +92,29 @@ fun AppNavigation(
                                 effect.movieId
                             )
                         )
+
+                        is DetailSideEffect.NavigateToGenre -> navController.navigate(
+                            GenreRoute(
+                                effect.genreId,
+                                effect.genreName
+                            )
+                        )
+
+                        is DetailSideEffect.OpenYoutubeTrailer -> {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                "https://www.youtube.com/watch?v=${effect.youtubeKey}".toUri()
+                            )
+                            activity.startActivity(intent)
+                        }
+                        is DetailSideEffect.ShareText -> {
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                putExtra(Intent.EXTRA_TEXT, effect.text)
+                                type = "text/plain"
+                            }
+                            val shareIntent = Intent.createChooser(sendIntent, "Compartir película")
+                            activity.startActivity(shareIntent)
+                        }
                     }
                 }
             }
@@ -124,7 +154,7 @@ fun AppNavigation(
                     when (effect) {
                         SearchSideEffect.GoBack -> navController.navigateUp()
                         is SearchSideEffect.NavigateToDetail -> navController.navigate(
-                            DetailRoute( effect.movieId)
+                            DetailRoute(effect.movieId)
                         )
                     }
                 }

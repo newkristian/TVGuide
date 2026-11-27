@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             TVGuideTheme {
-                AppNavigation()
+                AppNavigation(activity = this@MainActivity)
             }
         }
     }
