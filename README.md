@@ -104,3 +104,12 @@ TMDB_BEARER_TOKEN=tu_api_read_access_token_bearer_aqui
 - **Min SDK**: 28 (Android 9.0)
 - **Target / Compile SDK**: 37
 - **Java Compatibility**: Java 11
+
+---
+
+## 👨‍💻 Autor
+
+**Christian Soto**
+- 📧 **Email**: [christiansoto6@gmail.com](mailto:christiansoto6@gmail.com)
+- 🐙 **GitHub**: [@newkristian](https://github.com/newkristian)
+- 💼 **LinkedIn**: [kristianconk](https://www.linkedin.com/in/kristianconk/)
