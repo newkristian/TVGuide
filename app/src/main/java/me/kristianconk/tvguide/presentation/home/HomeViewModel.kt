@@ -30,10 +30,15 @@ class HomeViewModel(
     fun onAction(action: HomeAction) {
         when (action) {
             HomeAction.LoadAll -> loadAllCatalog()
+            HomeAction.Refresh -> refreshCatalog()
+            HomeAction.OpenSearch -> {}
             is HomeAction.ShowDetail -> {
                 viewModelScope.launch {
                     _sideEffects.send(HomeSideEffect.NavigateToDetail(action.movieId))
                 }
+            }
+            is HomeAction.RetrySection -> {
+
             }
         }
     }
@@ -42,5 +47,11 @@ class HomeViewModel(
         _uiState.update { it.copy(isLoading = true) }
         val content = getHomeContentUseCase()
         _uiState.update { it.copy(isLoading = false, content = content) }
+    }
+
+    private fun refreshCatalog() = viewModelScope.launch {
+        _uiState.update { it.copy(isRefreshing = true) }
+        val content = getHomeContentUseCase()
+        _uiState.update { it.copy(isRefreshing = false, content = content) }
     }
 }

@@ -1,17 +1,22 @@
 package me.kristianconk.tvguide.presentation.home
 
 import me.kristianconk.tvguide.domain.model.HomeContent
+import me.kristianconk.tvguide.domain.model.HomeSectionType
 
 
 data class HomeUiState(
     val isLoading: Boolean,
     val content: HomeContent,
-    val error: String? = null
+    val error: String? = null,
+    val isRefreshing: Boolean = false
 )
 
 sealed interface HomeAction {
     data object LoadAll : HomeAction
+    data object Refresh: HomeAction
+    data class RetrySection(val sectionType: HomeSectionType): HomeAction
     data class ShowDetail(val movieId: Int) : HomeAction
+    data object OpenSearch: HomeAction
 }
 
 sealed interface HomeSideEffect {

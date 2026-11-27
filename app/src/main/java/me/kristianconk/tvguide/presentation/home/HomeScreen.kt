@@ -12,6 +12,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,10 +47,12 @@ fun HomeScreen(
 ) {
     HomeScreenContent(
         uiState.isLoading,
+        uiState.isRefreshing,
         uiState.content,
         onMovieClick = { id -> onAction(HomeAction.ShowDetail(id)) },
-        onSearchClick = {},
-        onRetrySection = {},
+        onSearchClick = { onAction(HomeAction.OpenSearch) },
+        onRetrySection = { type -> onAction(HomeAction.RetrySection(type)) },
+        onRefresh = { onAction(HomeAction.Refresh) },
         modifier = modifier
     )
 }
@@ -58,10 +61,12 @@ fun HomeScreen(
 @Composable
 fun HomeScreenContent(
     isLoading: Boolean,
+    isRefreshing: Boolean,
     content: HomeContent,
     onMovieClick: (Int) -> Unit,
     onSearchClick: () -> Unit,
     onRetrySection: (HomeSectionType) -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -95,45 +100,52 @@ fun HomeScreenContent(
                 CircularProgressIndicator()
             }
         } else {
-            LazyColumn(
-                state = listState,
-                contentPadding = padding,
-                modifier = Modifier.fillMaxSize()
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
             ) {
-                item {
-                    if (heroMovies.isNotEmpty()) {
-                        HeroCarousel(movies = heroMovies, onDetailsClick = onMovieClick)
-                    }
-                }
-
-                item {
-                    GenreChips(
-                        genres = genres,
-                        selectedId = selectedGenreId,
-                        onSelect = { genreId ->
-                            selectedGenreId = genreId
-                            val target: Int? = if (genreId == null) {
-                                0
-                            } else {
-                                val index = visibleSections.indexOfFirst {
-                                    (it.type as? HomeSectionType.ByGenre)?.genre?.id == genreId
-                                }
-                                if (index >= 0) index + SECTIONS_OFFSET else null
-                            }
-                            target?.let { scope.launch { listState.animateScrollToItem(it) } }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    item {
+                        if (heroMovies.isNotEmpty()) {
+                            HeroCarousel(movies = heroMovies, onDetailsClick = onMovieClick)
                         }
-                    )
-                }
+                    }
 
-                items(visibleSections, key = { it.type.toString() }) { section ->
-                    MovieSection(
-                        section = section,
-                        onMovieClick = onMovieClick,
-                        onRetry = { onRetrySection(section.type) }
-                    )
-                }
+                    item {
+                        GenreChips(
+                            genres = genres,
+                            selectedId = selectedGenreId,
+                            onSelect = { genreId ->
+                                selectedGenreId = genreId
+                                val target: Int? = if (genreId == null) {
+                                    0
+                                } else {
+                                    val index = visibleSections.indexOfFirst {
+                                        (it.type as? HomeSectionType.ByGenre)?.genre?.id == genreId
+                                    }
+                                    if (index >= 0) index + SECTIONS_OFFSET else null
+                                }
+                                target?.let { scope.launch { listState.animateScrollToItem(it) } }
+                            }
+                        )
+                    }
 
-                item { Spacer(Modifier.height(24.dp)) }
+                    items(visibleSections, key = { it.type.toString() }) { section ->
+                        MovieSection(
+                            section = section,
+                            onMovieClick = onMovieClick,
+                            onRetry = { onRetrySection(section.type) }
+                        )
+                    }
+
+                    item { Spacer(Modifier.height(24.dp)) }
+                }
             }
         }
     }
