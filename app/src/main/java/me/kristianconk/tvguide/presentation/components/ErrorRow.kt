@@ -12,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,7 +66,9 @@ fun ErrorRow(onRetry: () -> Unit) {
 @Composable
 private fun ErrorRowPrev() {
     TVGuideTheme() {
-        ErrorRow {  }
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            ErrorRow { }
+        }
     }
 
 }

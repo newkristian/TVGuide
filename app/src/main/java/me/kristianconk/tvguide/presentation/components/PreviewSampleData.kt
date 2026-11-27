@@ -14,7 +14,7 @@ val sampleMovie = Movie(
     shortDescription = "Super-Hero partners Scott Lang and Hope van Dyne, along with with Hope's parents Janet van Dyne and Hank Pym, and Scott's daughter Cassie Lang, find themselves exploring the Quantum Realm, interacting with strange new creatures and embarking on an adventure that will push them beyond the limits of what they thought possible.",
     imageUrl = "https://image.tmdb.org/t/p/w342/gMJngTNfaqCSCqGD4y8lVMZXKDn.jpg",
     rating = 6.5,
-    genres = listOf(28,12,878),
+    genres = listOf(28, 12, 878),
     releaseDate = "2023-02-15",
     popularity = 8567.865
 )
@@ -46,6 +46,19 @@ val sampleGenres = listOf<Genre>(
     Genre(37, "Western")
 )
 
-val sampleHomeContent = HomeContent(listOf(
-    HomeSection(HomeSectionType.Category(MovieCategory.TRENDING), Result.success(PagedResult(sampleMovies, 1, false)))
-))
+val homeContentSuccess = HomeSection(
+    HomeSectionType.Category(MovieCategory.TRENDING),
+    Result.success(PagedResult(sampleMovies, 1, false))
+)
+
+val homeContentError = HomeSection(
+    type = HomeSectionType.ByGenre(Genre(16, "Animation")),
+    result = Result.failure(Exception("Error"))
+)
+
+val sampleHomeContent = HomeContent(
+    listOf(
+        homeContentSuccess,
+        homeContentError
+    )
+)
