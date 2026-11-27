@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -102,6 +105,67 @@ fun PosterCard(movie: Movie, onClick: () -> Unit) {
     }
 }
 
+@Composable
+fun SeeMoreCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Column(
+        modifier = modifier
+            .width(128.dp)
+            .clickable(onClick = onClick)
+    ) {
+        // Mismo Box 2:3 que PosterCard para mantener la alineación exacta del LazyRow
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surfaceContainerHigh),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = colors.primaryContainer,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Ver más",
+                            tint = colors.onPrimaryContainer
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Ver más",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary
+                )
+            }
+        }
+
+        // Espaciadores invisibles equivalentes a las 2 líneas de texto de PosterCard
+        // para que la altura total de la columna sea idéntica
+        Text(
+            text = "",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+        Text(
+            text = "",
+            style = MaterialTheme.typography.labelSmall
+        )
+    }
+}
+
 @Preview
 @Composable
 private fun PosterCardPrev() {
@@ -116,4 +180,13 @@ private fun PosterCardPrevNight() {
     TVGuideTheme() {
         PosterCard(sampleMovie) { }
     }
+}
+
+@Preview
+@Composable
+private fun SeeMoreCardPrev() {
+    TVGuideTheme() {
+        SeeMoreCard({})
+    }
+
 }

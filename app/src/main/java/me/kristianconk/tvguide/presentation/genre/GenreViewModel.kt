@@ -47,10 +47,10 @@ class GenreViewModel(
         _uiState.update { it.copy(isLoading = true) }
         getMoviesByGenreUseCase(genreId)
             .onSuccess { paged ->
-                _uiState.update { it.copy(isLoading = false, movies = paged.items) }
+                _uiState.update { it.copy(isLoading = false, movies = paged.items, error = null) }
             }
             .onFailure { error ->
-                _uiState.update { it.copy(isLoading = false, error = error.message) }
+                _uiState.update { it.copy(isLoading = false, error = error.message ?: "Error al cargar peliculas") }
             }
     }
 }

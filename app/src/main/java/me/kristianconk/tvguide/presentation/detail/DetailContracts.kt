@@ -15,4 +15,5 @@ sealed interface DetailAction {
 
 sealed interface DetailSideEffect {
     data object GoBack: DetailSideEffect
+    data class NavigateToDetail(val movieId: Int): DetailSideEffect
 }

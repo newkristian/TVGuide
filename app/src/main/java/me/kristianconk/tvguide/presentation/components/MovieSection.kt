@@ -34,13 +34,20 @@ import me.kristianconk.tvguide.presentation.theme.TVGuideTheme
 fun MovieSection(
     section: HomeSection,
     onMovieClick: (Int) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onSeeMoreClick: (() -> Unit)? = null
 ) {
     Column(modifier = Modifier.padding(top = 16.dp)) {
         SectionHeader(type = section.type)
         Spacer(Modifier.height(8.dp))
         section.result.fold(
-            onSuccess = { page -> PosterRow(movies = page.items, onMovieClick = onMovieClick) },
+            onSuccess = { page ->
+                PosterRow(
+                    movies = if (onSeeMoreClick != null) page.items.take(4) else page.items,
+                    onMovieClick = onMovieClick,
+                    onSeeMoreClick = onSeeMoreClick
+                )
+            },
             onFailure = { ErrorRow(onRetry = onRetry) }
         )
     }
@@ -97,7 +104,8 @@ private fun MovieSectionSuccessPrev() {
     TVGuideTheme() {
         MovieSection(
             section = homeContentSuccess,
-            onMovieClick = {}
+            onMovieClick = {},
+            {}
         ) { }
     }
 }
@@ -108,8 +116,9 @@ private fun MovieSectionErrorPrev() {
     TVGuideTheme() {
         MovieSection(
             section = homeContentError,
-            onMovieClick = {}
+            onMovieClick = {},
+            {}
         ) { }
     }
-    
+
 }

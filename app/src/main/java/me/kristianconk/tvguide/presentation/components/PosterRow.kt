@@ -13,13 +13,23 @@ import me.kristianconk.tvguide.domain.model.Movie
 import me.kristianconk.tvguide.presentation.theme.TVGuideTheme
 
 @Composable
-fun PosterRow(movies: List<Movie>, onMovieClick: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun PosterRow(
+    movies: List<Movie>,
+    onMovieClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    onSeeMoreClick: (() -> Unit)? = null
+) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(movies, key = { it.id }) { movie ->
             PosterCard(movie = movie, onClick = { onMovieClick(movie.id) })
+        }
+        if (onSeeMoreClick != null) {
+            item(key = "see_more") {
+                SeeMoreCard(onSeeMoreClick)
+            }
         }
     }
 }

@@ -72,6 +72,11 @@ fun AppNavigation(
                 viewModel.sideEffects.collect { effect ->
                     when (effect) {
                         DetailSideEffect.GoBack -> navController.navigateUp()
+                        is DetailSideEffect.NavigateToDetail -> navController.navigate(
+                            DetailRoute(
+                                effect.movieId
+                            )
+                        )
                     }
                 }
             }
