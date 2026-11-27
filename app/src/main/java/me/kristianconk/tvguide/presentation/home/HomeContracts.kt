@@ -24,5 +24,6 @@ sealed interface HomeAction {
 sealed interface HomeSideEffect {
     data class NavigateToDetail(val movieId: Int): HomeSideEffect
     data class NavigateToGenre(val genreId: Int, val genreName: String): HomeSideEffect
+    data object NavigateToSearch: HomeSideEffect
     data class ShowError(val message: String): HomeSideEffect
 }

@@ -36,7 +36,11 @@ class HomeViewModel(
         when (action) {
             HomeAction.LoadAll -> loadAllCatalog()
             HomeAction.Refresh -> refreshCatalog()
-            HomeAction.OpenSearch -> {}
+            HomeAction.OpenSearch -> {
+                viewModelScope.launch {
+                    _sideEffects.send(HomeSideEffect.NavigateToSearch)
+                }
+            }
             is HomeAction.ShowDetail -> {
                 viewModelScope.launch {
                     _sideEffects.send(HomeSideEffect.NavigateToDetail(action.movieId))

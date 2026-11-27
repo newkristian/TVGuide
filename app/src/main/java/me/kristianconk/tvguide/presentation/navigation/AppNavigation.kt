@@ -19,6 +19,9 @@ import me.kristianconk.tvguide.presentation.genre.GenreViewModel
 import me.kristianconk.tvguide.presentation.home.HomeScreen
 import me.kristianconk.tvguide.presentation.home.HomeSideEffect
 import me.kristianconk.tvguide.presentation.home.HomeViewModel
+import me.kristianconk.tvguide.presentation.search.SearchScreen
+import me.kristianconk.tvguide.presentation.search.SearchSideEffect
+import me.kristianconk.tvguide.presentation.search.SearchViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -30,6 +33,10 @@ data class DetailRoute(val showId: Int)
 
 @Serializable
 data class GenreRoute(val genreId: Int, val genreName: String)
+
+@Serializable
+data object SearchRoute
+
 
 @Composable
 fun AppNavigation(
@@ -56,6 +63,7 @@ fun AppNavigation(
                         is HomeSideEffect.NavigateToGenre -> {
                             navController.navigate(GenreRoute(effect.genreId, effect.genreName))
                         }
+                        HomeSideEffect.NavigateToSearch -> navController.navigate(SearchRoute)
                     }
                 }
             }
@@ -107,6 +115,21 @@ fun AppNavigation(
             }
 
             GenreScreen(uiState, viewModel::onAction)
+        }
+        composable<SearchRoute> {
+            val viewModel: SearchViewModel = koinViewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(viewModel.sideEffects) {
+                viewModel.sideEffects.collect { effect ->
+                    when (effect) {
+                        SearchSideEffect.GoBack -> navController.navigateUp()
+                        is SearchSideEffect.NavigateToDetail -> navController.navigate(
+                            DetailRoute( effect.movieId)
+                        )
+                    }
+                }
+            }
+            SearchScreen(uiState = uiState, onAction = viewModel::onAction)
         }
     }
 }

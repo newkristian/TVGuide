@@ -11,9 +11,11 @@ import me.kristianconk.tvguide.domain.usecase.GetHomeContentUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMovieDetailUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByCategoryUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByGenreUseCase
+import me.kristianconk.tvguide.domain.usecase.SearchMoviesUseCase
 import me.kristianconk.tvguide.presentation.detail.DetailViewModel
 import me.kristianconk.tvguide.presentation.genre.GenreViewModel
 import me.kristianconk.tvguide.presentation.home.HomeViewModel
+import me.kristianconk.tvguide.presentation.search.SearchViewModel
 import okhttp3.OkHttpClient
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -38,12 +40,14 @@ val domainModule = module {
     factory<GetMoviesByCategoryUseCase> { GetMoviesByCategoryUseCase(get()) }
     factory<GetMoviesByGenreUseCase> { GetMoviesByGenreUseCase(get()) }
     factory<GetHomeContentUseCase> { GetHomeContentUseCase(get(), get(), get()) }
+    factory<SearchMoviesUseCase> { SearchMoviesUseCase(get()) }
 }
 
 val presentationModule = module {
     viewModel { HomeViewModel(get(), get(), get()) }
     viewModel { (movieId: Int) -> DetailViewModel(movieId, get()) }
     viewModel { (genreId: Int, genreName: String) -> GenreViewModel(genreId, genreName, get()) }
+    viewModel { SearchViewModel(get()) }
 }
 
 val applicationModule: List<Module> = listOf(dataModule, domainModule, presentationModule)
