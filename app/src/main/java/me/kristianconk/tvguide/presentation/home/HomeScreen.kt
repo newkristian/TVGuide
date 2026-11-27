@@ -29,7 +29,7 @@ import me.kristianconk.tvguide.domain.model.HomeSectionType
 import me.kristianconk.tvguide.domain.model.Movie
 import me.kristianconk.tvguide.domain.model.MovieCategory
 import me.kristianconk.tvguide.presentation.components.GenreChips
-import me.kristianconk.tvguide.presentation.components.Hero
+import me.kristianconk.tvguide.presentation.components.HeroCarousel
 import me.kristianconk.tvguide.presentation.components.HomeTopBar
 import me.kristianconk.tvguide.presentation.components.MovieSection
 import me.kristianconk.tvguide.presentation.components.sampleHomeContent
@@ -71,11 +71,17 @@ fun HomeScreenContent(
 
     val genres = content.sections
         .mapNotNull { (it.type as? HomeSectionType.ByGenre)?.genre }
-
-    val heroMovie: Movie? = content.sections
-        .firstOrNull { it.type == HomeSectionType.Category(MovieCategory.TRENDING) }
-        ?.result?.getOrNull()?.items?.firstOrNull()
-
+    val trendingSection = content.sections.firstOrNull {
+        it.type == HomeSectionType.Category(MovieCategory.TRENDING)
+    }
+    // tomar las primeras 5 peliculas en tendencia
+    val heroMovies: List<Movie> = trendingSection?.result?.getOrNull()?.items?.take(5).orEmpty()
+    // eliminar tendencia de las secciones inferiores
+    val visibleSections = content.sections.filterNot {
+        it.type == HomeSectionType.Category(
+            MovieCategory.TRENDING
+        ) && heroMovies.isNotEmpty()
+    }
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = { HomeTopBar(onSearchClick = onSearchClick, scrollBehavior) }
@@ -95,8 +101,8 @@ fun HomeScreenContent(
                 modifier = Modifier.fillMaxSize()
             ) {
                 item {
-                    heroMovie?.let { movie ->
-                        Hero(movie = movie, onDetailsClick = { onMovieClick(movie.id) })
+                    if (heroMovies.isNotEmpty()) {
+                        HeroCarousel(movies = heroMovies, onDetailsClick = onMovieClick)
                     }
                 }
 
@@ -109,7 +115,7 @@ fun HomeScreenContent(
                             val target: Int? = if (genreId == null) {
                                 0
                             } else {
-                                val index = content.sections.indexOfFirst {
+                                val index = visibleSections.indexOfFirst {
                                     (it.type as? HomeSectionType.ByGenre)?.genre?.id == genreId
                                 }
                                 if (index >= 0) index + SECTIONS_OFFSET else null
@@ -119,7 +125,7 @@ fun HomeScreenContent(
                     )
                 }
 
-                items(content.sections, key = { it.type.toString() }) { section ->
+                items(visibleSections, key = { it.type.toString() }) { section ->
                     MovieSection(
                         section = section,
                         onMovieClick = onMovieClick,

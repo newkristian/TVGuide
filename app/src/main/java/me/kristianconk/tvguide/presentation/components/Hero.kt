@@ -12,10 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -38,7 +40,11 @@ import me.kristianconk.tvguide.presentation.theme.TVGuideTheme
 //import me.kristianconk.tvguide.presentation.home.tmdbImageUrl
 
 @Composable
-fun Hero(movie: Movie, onDetailsClick: () -> Unit) {
+fun Hero(
+    movie: Movie,
+    rank: Int = 1,
+    onDetailsClick: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
 
     Box(
@@ -77,7 +83,7 @@ fun Hero(movie: Movie, onDetailsClick: () -> Unit) {
                 color = colors.errorContainer
             ) {
                 Text(
-                    text = "#1 En tendencia",
+                    text = "#$rank En tendencia",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onErrorContainer,
                     fontWeight = FontWeight.SemiBold,
@@ -136,11 +142,61 @@ fun Hero(movie: Movie, onDetailsClick: () -> Unit) {
     }
 }
 
+@Composable
+fun HeroCarousel(
+    movies: List<Movie>,
+    onDetailsClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (movies.isEmpty()) return
+    val pagerState = rememberPagerState(pageCount = { movies.size })
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        HorizontalPager(state = pagerState) { page ->
+            val movie = movies[page]
+            Hero(
+                movie = movie,
+                rank = page + 1,
+                onDetailsClick = { onDetailsClick(movie.id) }
+            )
+        }
+
+        // Indicadores (dots) en la esquina inferior derecha
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            repeat(movies.size) { index ->
+                val isSelected = pagerState.currentPage == index
+                Box(
+                    modifier = Modifier
+                        .size(width = if (isSelected) 18.dp else 6.dp, height = 6.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            if (isSelected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+                        )
+                )
+            }
+        }
+    }
+}
+
 @Preview
 @Composable
 private fun HeroPreview() {
     TVGuideTheme() {
         Hero(sampleMovie) {}
     }
+}
 
+@Preview
+@Composable
+private fun HeroCarouselPreview() {
+    TVGuideTheme() {
+        HeroCarousel(sampleMovies, {})
+    }
 }
