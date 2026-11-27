@@ -7,7 +7,9 @@ import me.kristianconk.tvguide.domain.usecase.GetHomeContentUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMovieDetailUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByCategoryUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByGenreUseCase
+import me.kristianconk.tvguide.presentation.home.HomeViewModel
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val dataModule = module {
@@ -22,6 +24,8 @@ val domainModule = module {
     factory<GetHomeContentUseCase> { GetHomeContentUseCase(get(), get(), get()) }
 }
 
-val presentationModule = module {}
+val presentationModule = module {
+    viewModel { HomeViewModel(get()) }
+}
 
 val applicationModule: List<Module> = listOf(dataModule, domainModule, presentationModule)
