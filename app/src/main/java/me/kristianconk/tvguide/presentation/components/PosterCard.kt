@@ -76,7 +76,7 @@ fun PosterCard(movie: Movie, onClick: () -> Unit) {
                     )
                     Spacer(Modifier.width(2.dp))
                     Text(
-                        text = "%.1f".format(movie.rating),
+                        text = "%.1f".format(movie.rating ?: 0.0),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.primary,
                         fontWeight = FontWeight.SemiBold

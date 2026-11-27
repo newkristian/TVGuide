@@ -28,13 +28,8 @@ import me.kristianconk.tvguide.presentation.components.MovieSection
 import me.kristianconk.tvguide.presentation.components.sampleHomeContent
 import me.kristianconk.tvguide.presentation.theme.TVGuideTheme
 
-private const val TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/"
-
 // Hero + chips van antes de las secciones en la LazyColumn
 private const val SECTIONS_OFFSET = 2
-
-fun tmdbImageUrl(path: String?, size: String = "w342"): String? =
-    path?.let { TMDB_IMAGE_BASE + size + it }
 
 @Composable
 fun HomeScreen(
