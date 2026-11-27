@@ -6,6 +6,7 @@ import me.kristianconk.tvguide.domain.model.HomeSection
 import me.kristianconk.tvguide.domain.model.HomeSectionType
 import me.kristianconk.tvguide.domain.model.Movie
 import me.kristianconk.tvguide.domain.model.MovieCategory
+import me.kristianconk.tvguide.domain.model.MovieDetail
 import me.kristianconk.tvguide.domain.model.PagedResult
 
 val sampleMovie = Movie(
@@ -61,4 +62,12 @@ val sampleHomeContent = HomeContent(
         homeContentSuccess,
         homeContentError
     )
+)
+
+val sampleMovieDetail = MovieDetail(
+    movie = sampleMovie,
+    runtimeMinutes = 125,
+    genres = sampleGenres.take(3),
+    trailerKey = "ZlNFpri-Y40",
+    similar = sampleMovies
 )

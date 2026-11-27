@@ -136,34 +136,6 @@ fun Hero(movie: Movie, onDetailsClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun RatingPill(voteAverage: Double) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = colors.primaryContainer
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Star,
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-                tint = colors.onPrimaryContainer
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = "%.1f".format(voteAverage),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onPrimaryContainer,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-    }
-}
-
 @Preview
 @Composable
 private fun HeroPreview() {
