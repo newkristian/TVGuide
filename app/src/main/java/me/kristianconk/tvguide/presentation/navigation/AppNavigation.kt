@@ -13,6 +13,9 @@ import kotlinx.serialization.Serializable
 import me.kristianconk.tvguide.presentation.detail.DetailScreen
 import me.kristianconk.tvguide.presentation.detail.DetailSideEffect
 import me.kristianconk.tvguide.presentation.detail.DetailViewModel
+import me.kristianconk.tvguide.presentation.genre.GenreScreen
+import me.kristianconk.tvguide.presentation.genre.GenreSideEffect
+import me.kristianconk.tvguide.presentation.genre.GenreViewModel
 import me.kristianconk.tvguide.presentation.home.HomeScreen
 import me.kristianconk.tvguide.presentation.home.HomeSideEffect
 import me.kristianconk.tvguide.presentation.home.HomeViewModel
@@ -24,6 +27,9 @@ data object HomeRoute
 
 @Serializable
 data class DetailRoute(val showId: Int)
+
+@Serializable
+data class GenreRoute(val genreId: Int, val genreName: String)
 
 @Composable
 fun AppNavigation(
@@ -42,8 +48,13 @@ fun AppNavigation(
                         is HomeSideEffect.NavigateToDetail -> {
                             navController.navigate(DetailRoute(showId = effect.movieId))
                         }
+
                         is HomeSideEffect.ShowError -> {
                             // Mostrar Snackbar en HomeScreen
+                        }
+
+                        is HomeSideEffect.NavigateToGenre -> {
+                            navController.navigate(GenreRoute(effect.genreId, effect.genreName))
                         }
                     }
                 }
@@ -69,6 +80,28 @@ fun AppNavigation(
                 uiState = uiState,
                 onAction = viewModel::onAction
             )
+        }
+        composable<GenreRoute> { backStackEntry ->
+            val route: GenreRoute = backStackEntry.toRoute()
+            val viewModel: GenreViewModel = koinViewModel(
+                parameters = { parametersOf(route.genreId, route.genreName) }
+            )
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(viewModel.sideEffects) {
+                viewModel.sideEffects.collect { effect ->
+                    when (effect) {
+                        GenreSideEffect.GoBack -> navController.navigateUp()
+                        is GenreSideEffect.NavigateToDetail -> navController.navigate(
+                            DetailRoute(
+                                showId = effect.movieId
+                            )
+                        )
+                    }
+                }
+            }
+
+            GenreScreen(uiState, viewModel::onAction)
         }
     }
 }

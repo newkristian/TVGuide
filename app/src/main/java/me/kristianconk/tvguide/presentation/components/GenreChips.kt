@@ -20,25 +20,18 @@ import me.kristianconk.tvguide.presentation.theme.TVGuideTheme
 @Composable
 fun GenreChips(
     genres: List<Genre>,
-    selectedId: Int?,
-    onSelect: (Int?) -> Unit
+    onGenreClick: (Genre) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(vertical = 8.dp)
+        modifier = modifier.padding(vertical = 8.dp)
     ) {
-        item {
-            FilterChip(
-                selected = selectedId == null,
-                onClick = { onSelect(null) },
-                label = { Text("Todos") }
-            )
-        }
         items(genres, key = { it.id }) { genre ->
             FilterChip(
-                selected = selectedId == genre.id,
-                onClick = { onSelect(genre.id) },
+                selected = false,
+                onClick = { onGenreClick(genre) },
                 label = { Text(genre.name) }
             )
         }
@@ -52,8 +45,8 @@ private fun GenreChipsPrev() {
         Surface(color = MaterialTheme.colorScheme.background) { }
         GenreChips(
             genres = listOf(Genre(2, "Drama")),
-            selectedId = null
-        ) { }
+            {}
+        )
     }
 
 }

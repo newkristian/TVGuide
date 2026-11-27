@@ -45,6 +45,11 @@ class HomeViewModel(
             is HomeAction.RetrySection -> {
                 retrySection(action.sectionType)
             }
+            is HomeAction.OpenGenre -> {
+                viewModelScope.launch {
+                    _sideEffects.send(HomeSideEffect.NavigateToGenre(action.genre.id, action.genre.name))
+                }
+            }
         }
     }
 

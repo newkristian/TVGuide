@@ -12,6 +12,7 @@ import me.kristianconk.tvguide.domain.usecase.GetMovieDetailUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByCategoryUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByGenreUseCase
 import me.kristianconk.tvguide.presentation.detail.DetailViewModel
+import me.kristianconk.tvguide.presentation.genre.GenreViewModel
 import me.kristianconk.tvguide.presentation.home.HomeViewModel
 import okhttp3.OkHttpClient
 import org.koin.core.module.Module
@@ -20,9 +21,11 @@ import org.koin.dsl.module
 import retrofit2.Retrofit
 
 val dataModule = module {
-    single<TmdbAuthInterceptor>{ TmdbAuthInterceptor(bearerToken = BuildConfig.TMDB_BEARER_TOKEN) }
-    single<OkHttpClient> { RetrofitFactory.provideOkHttpClient {
-        addInterceptor(get<TmdbAuthInterceptor>()) }
+    single<TmdbAuthInterceptor> { TmdbAuthInterceptor(bearerToken = BuildConfig.TMDB_BEARER_TOKEN) }
+    single<OkHttpClient> {
+        RetrofitFactory.provideOkHttpClient {
+            addInterceptor(get<TmdbAuthInterceptor>())
+        }
     }
     single<Retrofit> { RetrofitFactory.provideMainRetrofit(get()) }
     single<TmdbApiService> { RetrofitFactory.getTmdbApiService(get()) }
@@ -40,6 +43,7 @@ val domainModule = module {
 val presentationModule = module {
     viewModel { HomeViewModel(get(), get(), get()) }
     viewModel { (movieId: Int) -> DetailViewModel(movieId, get()) }
+    viewModel { (genreId: Int, genreName: String) -> GenreViewModel(genreId, genreName, get()) }
 }
 
 val applicationModule: List<Module> = listOf(dataModule, domainModule, presentationModule)
