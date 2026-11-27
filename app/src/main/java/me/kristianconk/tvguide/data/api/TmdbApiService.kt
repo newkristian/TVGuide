@@ -14,7 +14,7 @@ interface TmdbApiService {
     suspend fun getTrendingMovies(@Query("page") page: Int = 1): PagedResponseDto<MovieDto>
 
     // por categoria
-    @GET("movie/{category")
+    @GET("movie/{category}")
     suspend fun getMoviesByCategory(
         @Path("category") category: String,
         @Query("page") page: Int = 1

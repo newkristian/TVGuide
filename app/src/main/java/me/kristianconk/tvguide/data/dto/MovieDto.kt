@@ -2,14 +2,13 @@ package me.kristianconk.tvguide.data.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import me.kristianconk.tvguide.domain.model.Movie
 
 @Serializable
 data class PagedResponseDto<T>(
     val page: Int,
     val results: List<T>,
-    @SerialName("totalPages") val totalPages: Int,
-    @SerialName("totalResults") val totalResults: Int
+    @SerialName("total_pages") val totalPages: Int,
+    @SerialName("total_results") val totalResults: Int
 )
 
 @Serializable
