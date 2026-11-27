@@ -38,7 +38,7 @@ val domainModule = module {
 }
 
 val presentationModule = module {
-    viewModel { HomeViewModel(get()) }
+    viewModel { HomeViewModel(get(), get(), get()) }
     viewModel { (movieId: Int) -> DetailViewModel(movieId, get()) }
 }
 

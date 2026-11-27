@@ -10,10 +10,15 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kristianconk.tvguide.domain.model.HomeContent
+import me.kristianconk.tvguide.domain.model.HomeSectionType
 import me.kristianconk.tvguide.domain.usecase.GetHomeContentUseCase
+import me.kristianconk.tvguide.domain.usecase.GetMoviesByCategoryUseCase
+import me.kristianconk.tvguide.domain.usecase.GetMoviesByGenreUseCase
 
 class HomeViewModel(
-    val getHomeContentUseCase: GetHomeContentUseCase
+    val getHomeContentUseCase: GetHomeContentUseCase,
+    val getMoviesByCategoryUseCase: GetMoviesByCategoryUseCase,
+    val getMoviesByGenreUseCase: GetMoviesByGenreUseCase
 ) : ViewModel() {
 
     private val _uiState =
@@ -38,7 +43,7 @@ class HomeViewModel(
                 }
             }
             is HomeAction.RetrySection -> {
-
+                retrySection(action.sectionType)
             }
         }
     }
@@ -53,5 +58,18 @@ class HomeViewModel(
         _uiState.update { it.copy(isRefreshing = true) }
         val content = getHomeContentUseCase()
         _uiState.update { it.copy(isRefreshing = false, content = content) }
+    }
+
+    private fun retrySection(sectionType: HomeSectionType) = viewModelScope.launch {
+        val newResult = when (sectionType) {
+            is HomeSectionType.Category -> getMoviesByCategoryUseCase(sectionType.category)
+            is HomeSectionType.ByGenre -> getMoviesByGenreUseCase(sectionType.genre.id)
+        }
+        _uiState.update { currentState ->
+            val updatedSections = currentState.content.sections.map { section ->
+                if (section.type == sectionType) section.copy(result = newResult) else section
+            }
+            currentState.copy(content = HomeContent(sections = updatedSections))
+        }
     }
 }
