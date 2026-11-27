@@ -1,7 +1,40 @@
 package me.kristianconk.tvguide.presentation.home
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import me.kristianconk.tvguide.domain.model.HomeContent
+import me.kristianconk.tvguide.domain.model.HomeSectionType
+import me.kristianconk.tvguide.domain.model.Movie
+import me.kristianconk.tvguide.domain.model.MovieCategory
+import me.kristianconk.tvguide.presentation.components.GenreChips
+import me.kristianconk.tvguide.presentation.components.Hero
+import me.kristianconk.tvguide.presentation.components.HomeTopBar
+import me.kristianconk.tvguide.presentation.components.MovieSection
+import me.kristianconk.tvguide.presentation.components.sampleHomeContent
+import me.kristianconk.tvguide.presentation.theme.TVGuideTheme
+
+private const val TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/"
+
+// Hero + chips van antes de las secciones en la LazyColumn
+private const val SECTIONS_OFFSET = 2
+
+fun tmdbImageUrl(path: String?, size: String = "w342"): String? =
+    path?.let { TMDB_IMAGE_BASE + size + it }
 
 @Composable
 fun HomeScreen(
@@ -9,5 +42,86 @@ fun HomeScreen(
     onAction: (HomeAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    HomeScreenContent(
+        uiState.content,
+        onMovieClick = { id -> onAction(HomeAction.ShowDetail(id)) },
+        onSearchClick = {},
+        onRetrySection = {},
+        modifier = modifier
+    )
+}
+
+@Composable
+fun HomeScreenContent(
+    content: HomeContent,
+    onMovieClick: (Int) -> Unit,
+    onSearchClick: () -> Unit,
+    onRetrySection: (HomeSectionType) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var selectedGenreId by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    val genres = content.sections
+        .mapNotNull { (it.type as? HomeSectionType.ByGenre)?.genre }
+
+    val heroMovie: Movie? = content.sections
+        .firstOrNull { it.type == HomeSectionType.Category(MovieCategory.TRENDING) }
+        ?.result?.getOrNull()?.items?.firstOrNull()
+
+    Scaffold(
+        modifier = modifier,
+        topBar = { HomeTopBar(onSearchClick = onSearchClick) }
+    ) { padding ->
+        LazyColumn(
+            state = listState,
+            contentPadding = padding,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            item {
+                heroMovie?.let { movie ->
+                    Hero(movie = movie, onDetailsClick = { onMovieClick(movie.id) })
+                }
+            }
+
+            item {
+                GenreChips(
+                    genres = genres,
+                    selectedId = selectedGenreId,
+                    onSelect = { genreId ->
+                        selectedGenreId = genreId
+                        val target: Int? = if (genreId == null) {
+                            0
+                        } else {
+                            val index = content.sections.indexOfFirst {
+                                (it.type as? HomeSectionType.ByGenre)?.genre?.id == genreId
+                            }
+                            if (index >= 0) index + SECTIONS_OFFSET else null
+                        }
+                        target?.let { scope.launch { listState.animateScrollToItem(it) } }
+                    }
+                )
+            }
+
+            items(content.sections, key = { it.type.toString() }) { section ->
+                MovieSection(
+                    section = section,
+                    onMovieClick = onMovieClick,
+                    onRetry = { onRetrySection(section.type) }
+                )
+            }
+
+            item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun HomeScreenPrev() {
+    TVGuideTheme() {
+        HomeScreen(uiState = HomeUiState(false, sampleHomeContent, null), onAction = {})
+    }
 
 }

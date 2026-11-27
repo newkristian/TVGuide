@@ -7,6 +7,7 @@ import me.kristianconk.tvguide.domain.usecase.GetHomeContentUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMovieDetailUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByCategoryUseCase
 import me.kristianconk.tvguide.domain.usecase.GetMoviesByGenreUseCase
+import me.kristianconk.tvguide.presentation.detail.DetailViewModel
 import me.kristianconk.tvguide.presentation.home.HomeViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -26,6 +27,7 @@ val domainModule = module {
 
 val presentationModule = module {
     viewModel { HomeViewModel(get()) }
+    viewModel { (movieId: Int) -> DetailViewModel(movieId, get()) }
 }
 
 val applicationModule: List<Module> = listOf(dataModule, domainModule, presentationModule)
