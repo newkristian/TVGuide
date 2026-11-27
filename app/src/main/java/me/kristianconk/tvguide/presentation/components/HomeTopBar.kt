@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -17,7 +18,10 @@ import me.kristianconk.tvguide.presentation.theme.TVGuideTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeTopBar(onSearchClick: () -> Unit) {
+fun HomeTopBar(
+    onSearchClick: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null
+) {
     TopAppBar(
         title = {
             Text(
@@ -31,18 +35,20 @@ fun HomeTopBar(onSearchClick: () -> Unit) {
                 Icon(Icons.Filled.Search, contentDescription = "Buscar")
             }
         },
+        scrollBehavior = scrollBehavior,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         )
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun HomeTopBarPrev() {
     TVGuideTheme() {
         Surface(color = MaterialTheme.colorScheme.background) {
-            HomeTopBar { }
+            HomeTopBar({}, null)
         }
     }
 
