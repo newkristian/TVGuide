@@ -8,6 +8,7 @@ import me.kristianconk.tvguide.domain.model.Genre
 import me.kristianconk.tvguide.domain.model.Movie
 import me.kristianconk.tvguide.domain.model.MovieDetail
 import me.kristianconk.tvguide.domain.model.PagedResult
+import me.kristianconk.tvguide.utils.tmdbImageUrl
 
 fun MovieDto.toDomain() = Movie(
     id = id,
@@ -38,7 +39,7 @@ fun MovieDetailDto.toDomain() = MovieDetail(
         id = id,
         title = title,
         shortDescription = overview,
-        imageUrl = posterPath?.let { "https://image.tmdb.org/t/p/w500$it" },
+        imageUrl = tmdbImageUrl(posterPath),
         rating = voteAverage,
         genres = genres.map { it.id },
         releaseDate = releaseDate,
